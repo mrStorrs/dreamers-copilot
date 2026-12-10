@@ -35,7 +35,7 @@ Across Dreamers skills, an explicit user choice to defer a suggested change appe
 | `/dreamers-review` | Selects reviewers from plan complexity or explicit plan/user direction and supplies a linked or sibling verbatim Grill transcript to reviewers when present. Without a plan it infers intent from code and context, asking if unclear. Read-only. |
 | `/dreamers-docs` | Spawns Echo to update project docs from branch and worktree changes. |
 | `/dreamers-pr` | Pushes the branch, drafts the PR body from the template, opens the PR. |
-| `/dreamers-lite <task>` | Task delivery without planning: implement + test, Vigil review (up to 2 fix cycles), docs from branch and worktree changes, commit, then PR approval. Halt on blocked review or unresolved findings at the cap. |
+| `/dreamers-lite <task>` | Task delivery without planning: implement + test, parallel Vigil and Hone reviews (up to 2 fix cycles), docs from branch and worktree changes, commit, then PR approval. Halt on blocked review or unresolved findings at the cap. |
 | `/dreamers-find-refactors [scope or directive]` | Refactor discovery: select lenses, section the repo, run section-scoped Hone audits, synthesize findings, write Dreamers plan files, then stop. No implementation or PR. |
 
 ### Standalone reviewer audits
@@ -64,7 +64,7 @@ Across Dreamers skills, an explicit user choice to defer a suggested change appe
 
 `/dreamers`: plan and approve task input, or use supplied human-approved plans; implement and test, review, then complete triggered user testing, docs, commit, and PR approval. Review fixes use Vigil, with at most 3 fix cycles. A blocked review or unresolved findings at the cap stops delivery.
 
-Use `/dreamers-lite` for a task of any size or complexity. Lite implements and tests, reviews with Vigil, updates docs with `/dreamers-docs`, commits, and requests PR approval. Lite allows up to 2 review fix cycles and applies the same stop conditions. Major refactors require user direction in either workflow.
+Use `/dreamers-lite` for a task of any size or complexity. Lite implements and tests, runs Vigil and Hone in parallel on every review pass, updates docs with `/dreamers-docs`, commits, and requests PR approval. Lite allows up to 2 review fix cycles and applies the same stop conditions. Major refactors require user direction in either workflow.
 
 Both delivery skills resume after conversational detours and keep one todo aligned with confirmed results. Related bug reports resume the existing `Implement and review loop` at step 1 without re-invoking the delivery skill, unless the user requests discussion or says otherwise. Corrections to an open PR repeat implementation, review, and the docs check before requesting approval to commit and push the update. Short standalone helper skills have optional todos.
 

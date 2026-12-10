@@ -147,7 +147,7 @@
       "type": "skill",
       "slug": "dreamers-lite",
       "name": "dreamers-lite",
-      "description": "Deliver a task without planning: implementation, tests, Vigil review, docs, and PR approval.",
+      "description": "Deliver a task without planning: implementation, tests, Vigil and Hone review, docs, and PR approval.",
       "author": "CJ Storrs",
       "tags": [
         "code",

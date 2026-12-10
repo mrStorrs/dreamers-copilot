@@ -1,6 +1,6 @@
 ---
 name: dreamers-lite
-description: 'Deliver a task without planning: implement, test, review with Vigil, update docs, and request PR approval.'
+description: 'Deliver a task without planning: implement, test, review with Vigil and Hone, update docs, and request PR approval.'
 argument-hint: '<task description>'
 ---
 
@@ -22,7 +22,7 @@ Related changes resume `Implement and review loop` at step 1 with the current co
 
 ## Phase 2: Implement and review loop
 1. Invoke `/dreamers-implement <task description and agreed scope>`.
-2. Review implementation using `/dreamers-review --vigil --branch <task>`. For testing or post-PR fixes, review staged + unstaged changes instead.
+2. Review implementation using `/dreamers-review --branch <task>` with explicit reviewer selection: run Vigil and Hone in parallel on every pass. For testing or post-PR fixes, review staged + unstaged changes instead.
 3. Apply findings and repeat implementation + review up to 2 times. Ask before major refactors; record deferred findings in root `defered.md`.
 4. Halt on a blocked review or unresolved findings at the cap; report what remains.
 
