@@ -380,7 +380,7 @@ assert_patterns(
         "outermost progress ownership": r"outermost skill.*owns.*todo",
         "durable delivery state": r"Delivery continuation.*goal, owning skill, branch/PR, next phase, and review count.*confirmed outcomes",
         "follow-ups preserve caps": r"resume the pending phase.*detours do not reset an active review count",
-        "open PR corrections": r"open PR, reuse its branch.*dreamers-review --vigil.*staged \+ unstaged.*dreamers-docs.*approval for the current changes before committing and pushing.*Reuse approval already given",
+        "open PR corrections": r"open PR, reuse its branch.*Vigil and Hone in parallel for .*dreamers-lite.*dreamers-review --vigil.*staged \+ unstaged.*dreamers-docs.*approval for the current changes before committing and pushing.*Reuse approval already given",
         "global deferred ledger": r"explicitly chooses `Defer`.*defered\.md.*never overwrite existing entries",
     },
 )
@@ -415,7 +415,7 @@ assert_patterns(
     skill_root / "dreamers-lite/SKILL.md",
     {
         "direct task implementation": r"dreamers-implement <task description and agreed scope>",
-        "capped Vigil fixes": r"dreamers-review --vigil --branch.*up to 2 times.*Ask before major refactors.*defered\.md",
+        "capped parallel review": r"dreamers-review --branch.*Vigil and Hone in parallel on every pass.*up to 2 times.*Ask before major refactors.*defered\.md",
         "blocked or unresolved review stops": r"Halt on a blocked review or unresolved findings at the cap",
         "uncommitted docs before commit": r"Phase 3.*dreamers-docs.*commit remaining changes.*Approved.*dreamers-pr",
         "continuation routing": r"Delivery continuation.*resume the pending phase",

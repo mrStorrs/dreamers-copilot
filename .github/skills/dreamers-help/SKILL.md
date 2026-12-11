@@ -32,7 +32,7 @@ Offer specialized choices when they fit better:
 - /dreamers-plan for planning only.
 - /dreamers-implement for a task or approved plan without end-to-end close-out.
 - /dreamers-review for read-only audits. Use `/dreamers-review --lens probe` for test coverage and `/dreamers-review --lens hone` for simplicity.
-- /dreamers-lite for task delivery without planning, with up to 2 Vigil fix cycles, docs, commit, and PR approval.
+- /dreamers-lite for task delivery without planning, with up to 2 Vigil and Hone fix cycles, docs, commit, and PR approval.
 - /dreamers-issue, /dreamers-new-project, /dreamers-find-refactors, and /dreamers-explain for focused discovery or explanation.
 - /dreamers-docs, /dreamers-pr, and /dreamers-pr-resolve for documentation, PR creation, or PR feedback.
 - /dreamers-instructions to review project AI instructions and maintain a project architecture index or test command guide with approved edits.

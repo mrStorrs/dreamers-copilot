@@ -11,7 +11,7 @@ flowchart TD
     Scope --> Implement["/dreamers-implement<br/>task + agreed scope"]
     Implement --> Tests{"Validation green<br/>within 3 fix attempts?"}
     Tests -->|No| Halt
-    Tests -->|Yes| Review["/dreamers-review --vigil --branch"]
+    Tests -->|Yes| Review["/dreamers-review<br/>Vigil and Hone in parallel"]
     Review --> Result{"Review result?"}
     Result -->|Blocked| Halt
     Result -->|Approved| Docs["/dreamers-docs"]
@@ -53,12 +53,12 @@ flowchart TD
 
 1. Create a fresh `fix/<slug>` branch. Inspect the task and raise ambiguities or critiques.
 2. Pass the task and agreed scope to `/dreamers-implement`; it implements, type-checks, and tests.
-3. Run `/dreamers-review --vigil --branch <task>`. Apply findings through at most 2 implementation/review fix cycles. Ask before major refactors and record deferred findings in `defered.md`. Halt on blocked review or unresolved findings at the cap.
+3. Run `/dreamers-review --branch <task>` with Vigil and Hone in parallel on every pass. For fixes from user testing or after PR creation, both reviewers check staged and unstaged changes. Apply findings through at most 2 implementation/review fix cycles. Ask before major refactors and record deferred findings in `defered.md`. Halt on blocked review or unresolved findings at the cap.
 4. Update docs with `/dreamers-docs`, which includes uncommitted changes. Commit explicit paths, present the summary for approval, then invoke `/dreamers-pr` and return its URL.
 
 When scope needs clarification or grows, Lite asks about the specific decision that needs your input. After you answer, Lite resumes the pending phase and applies the review and approval gates. You can request discussion, pause, or change direction before Lite resumes.
 
-Related bug reports resume at step 1 of the existing `Implement and review loop`. For an open PR, Lite reuses its branch and repeats implementation, tests, capped Vigil review, and docs before requesting approval to commit and push the update.
+Related bug reports resume at step 1 of the existing `Implement and review loop`. For an open PR, Lite reuses its branch and repeats implementation, tests, parallel Vigil and Hone reviews, and docs before requesting approval to commit and push the update.
 
 Keep one delivery todo aligned with confirmed results, reopening affected stages after changes and reconciling stale entries after detours. New corrections after completed close-out start a new capped cycle; detours within a cycle keep its review count.
 
