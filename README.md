@@ -1,6 +1,6 @@
 # Dreamers
 
-An agent orchestration system for GitHub Copilot CLI and Codex. Dreamers runs the planning → implementation + tests → selected review → Vigil follow-up review → docs → PR flow.
+An agent orchestration system for GitHub Copilot CLI, Codex, and Claude Code. Dreamers runs the planning → implementation + tests → selected review → Vigil follow-up review → docs → PR flow.
 
 The examples below use Copilot slash commands. In Codex, ask for the same skill by name, such as `dreamers-plan` or `dreamers-review`.
 
@@ -157,6 +157,16 @@ Options:
 - `-CopilotHome "D:\custom\.copilot"` — install to a custom location
 
 Instruction files in `.github/instructions/` (including `dreamers.instructions.md`) are auto-loaded by Copilot CLI. The installer copies them to `~/.copilot/instructions/` for global use. Your personal `~/.copilot/copilot-instructions.md` is never touched.
+
+### Claude Code
+
+From the repository root, run the installer with Python 3.9 or newer:
+
+```bash
+python3 Install-DreamersClaude.py
+```
+
+It installs personal skills, five subagents, and shared Dreamers resources in `CLAUDE_CONFIG_DIR` or, by default, `~/.claude`. Use `--claude-home <path>` for a custom destination. Existing files are skipped unless you specify `--force`. Dreamers skills and agents read their own rules, preserving your personal `CLAUDE.md`. Start a new Claude Code session and run `/dreamers-help` to get started.
 
 ### Codex
 
