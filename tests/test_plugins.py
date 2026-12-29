@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 import re
+import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -72,6 +74,34 @@ class PluginTests(unittest.TestCase):
                 self.assertIn("dreamers/instructions/", body)
             for resource in re.findall(r"`((?:\.\./)+dreamers/[^`]+)`", body):
                 self.assertTrue((path.parent / resource).exists(), (path, resource))
+
+    def test_copilot_agents(self):
+        plugin = self.output / "copilot/plugins/dreamers"
+        docs = (plugin / "skills/dreamers-docs/SKILL.md").read_text()
+        self.assertIn('task(agent_type: "dreamers:echo"', docs)
+        rules = (plugin / "dreamers/instructions/dreamers.instructions.md").read_text()
+        self.assertIn("`dreamers:vigil`", rules)
+        for path in plugin.glob("agents/*.agent.md"):
+            body = path.read_text()
+            self.assertIn("## Included file: `../dreamers/instructions/dreamers.instructions.md`", body)
+            self.assertLess(len(body), 30_000, path)
+        vigil = (plugin / "agents/vigil.agent.md").read_text()
+        self.assertIn("## Included file: `../dreamers/refs/reviewer-findings-format.md`", vigil)
+
+    def test_check_reports_drift(self):
+        script = runpy.run_path(str(ROOT / "scripts/build-plugins.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script["publish"](root)
+            self.assertEqual(script["drift"](root), [])
+            (root / "plugins/dreamers/agents/vigil.agent.md").write_text("edited")
+            (root / "plugins/dreamers/extra.md").write_text("extra")
+            shutil.rmtree(root / "plugins/dreamers/.plugin")
+            self.assertEqual(script["drift"](root), [
+                "plugins/dreamers/.plugin/plugin.json",
+                "plugins/dreamers/agents/vigil.agent.md",
+                "plugins/dreamers/extra.md",
+            ])
 
     def test_rebuild_preserves_existing_files(self):
         marker = self.output / "keep"
