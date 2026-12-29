@@ -4,6 +4,8 @@ Dreamers coordinates planning → implementation + tests → selected review →
 
 Start with `/dreamers <task>`, `/dreamers-plan <task>`, or `/dreamers-lite <task>`. Use `/dreamers help` or `/dreamers-help` for read-only orientation.
 
+For Copilot CLI, Claude Code, and Codex, you can [build local plugin marketplaces](../README.md#local-plugin-marketplaces) or [install Dreamers directly](../README.md#install).
+
 ## Agents
 
 | Agent | Type | Role |

@@ -114,6 +114,42 @@ The retired `/dreamers-full` command has no forwarding alias. The install and re
 
 The install and removal scripts delete the managed `SKILL.md` files for the retired `dreamers-plan-verify`, `dreamers-test`, and `dreamers-simplify` skills and preserve other files in those directories. In multi-plan deliveries, `/dreamers` checks the next plan’s cited paths, signatures, and acceptance criteria for drift before proceeding.
 
+## Local plugin marketplaces
+
+From the repository root, use Python 3.11 or newer to build all three marketplaces. Choose a new output directory each time. The builder rejects even an empty existing directory.
+
+```bash
+python3 scripts/build-plugins.py --output .dreamers/build/marketplaces
+```
+
+The build creates three independent marketplaces named `dreamers-local`. It leaves your personal configuration untouched. Point your host's marketplace manager at the matching directory under the output path and select the listed plugin.
+
+| Host | Marketplace directory | Plugin | Help skill |
+|---|---|---|---|
+| Copilot CLI | `copilot/` | `dreamers` | `/dreamers-help` |
+| Claude Code | `claude/` | `dreamers` | `/dreamers:dreamers-help` |
+| Codex | `codex/` | `dreamers-codex` | `dreamers-help` |
+
+Run the pair for your CLI from the same checkout. Keep the registered directory in place. To rebuild, choose a new path and re-register the marketplace with your CLI. Use one installation method per host to avoid duplicate skills.
+
+```bash
+# Copilot CLI
+copilot plugin marketplace add "$PWD/.dreamers/build/marketplaces/copilot"
+copilot plugin install dreamers@dreamers-local
+
+# Claude Code
+claude plugin marketplace add "$PWD/.dreamers/build/marketplaces/claude"
+claude plugin install dreamers@dreamers-local
+
+# Codex
+codex plugin marketplace add "$PWD/.dreamers/build/marketplaces/codex"
+codex plugin add dreamers-codex@dreamers-local
+```
+
+**Codex agent setup.** For workflows that delegate to reviewers or Echo, copy the five TOML files from `.dreamers/build/marketplaces/codex/plugins/dreamers-codex/agents/` into the target project's `.codex/agents/` or your personal `~/.codex/agents/`. Check for name conflicts first. Refresh those copies when updating and remove them separately when uninstalling. Start a new session. The [Codex plugin format](https://developers.openai.com/plugins/build/plugins) covers skills, while [custom agents](https://developers.openai.com/codex/subagents) use separate registration. The direct Codex installer handles both and adds the global instructions.
+
+**Why separate packages?** The [Copilot CLI plugin reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference) describes portable skills and host-specific agents. Dreamers uses Copilot's Markdown agent layout. [Claude Code](https://code.claude.com/docs/en/plugins-reference) prefixes plugin skills and agents with `dreamers:`, including the `dreamers:echo` agent used by the docs skill. Separate builds keep those differences out of the shared source.
+
 ## Maintaining Dreamers
 
 Use `/dreamers-update` for changes to Dreamers system files. Maintain shared behavior in `.github/` and Codex runtime adaptations in `adapters/codex/`. One branch and PR cover both targets; validate both before close-out. The existing `.github/catalog.json` paths, collections, and folder targets remain the Copilot catalog interface.
@@ -126,7 +162,9 @@ python3 scripts/build-codex.py --output .dreamers/build/codex
 
 PowerShell equivalent: `./scripts/Build-DreamersCodex.ps1 -OutputDirectory .dreamers/build/codex`. Choose a fresh or empty directory for each build; the generator refuses populated destinations. Builds translate runtime wiring and regenerate inlined refs from the shared sources, rejecting adapter drift and unsupported runtime tokens.
 
-Validate with the scripts for your shell. Recorded Bash and PowerShell validation times and recommended timeouts are in [test-benchmarks.md](test-benchmarks.md).
+Run `python3 tests/test_plugins.py` to reproduce the CI marketplace checks. The tests build temporary packages, follow each marketplace entry, check bundled resources and host-specific references, and verify that existing output is protected.
+
+Validate with the scripts for your shell. Recorded validation times and recommended timeouts are in [test-benchmarks.md](test-benchmarks.md).
 
 ```bash
 bash scripts/Test-DreamersCopilot.sh
