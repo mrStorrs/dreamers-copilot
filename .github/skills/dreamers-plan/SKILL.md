@@ -4,5 +4,5 @@ description: 'Investigate the code, propose a plan with acceptance criteria, and
 argument-hint: '<goal>'
 ---
 
-1. Follow `~/.copilot/dreamers/refs/proposal.md`. Split work only into plans that can ship independently.
+1. Follow `~/.copilot/dreamers/refs/proposal.md`. Break the work into the smallest testable chunks, one plan each.
 2. After approval, save using `~/.copilot/dreamers/refs/plan-format.md` and return the paths. Change nothing else.

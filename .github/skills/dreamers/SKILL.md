@@ -8,7 +8,7 @@ With no input or `help`, run `/dreamers-help` and stop.
 
 1. **Plan.** For a task, run `/dreamers-plan`, then get approval to start. Use supplied plans and manifests as they are.
 2. **Branch.**
-3. **Implement and review loop.** For each plan, in order:
+3. **Implement and review loop.** Work through the plans in order:
    1. Check that it still matches the code. Ask about any drift.
    2. Run `/dreamers-implement <plan>`, then `/dreamers-review <plan>`.
    3. Fix the findings, retest, and rerun the review with `--vigil`, up to 3 times. Ask before major refactors. If the review is blocked or findings remain, stop and ask.
