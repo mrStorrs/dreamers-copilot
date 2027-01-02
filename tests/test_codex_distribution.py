@@ -20,22 +20,6 @@ spec = importlib.util.spec_from_file_location('build_codex', ROOT / 'scripts/bui
 builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
 
-RETIRED_SKILLS = [
-    'skills/dreamers-plan-verify/SKILL.md',
-    'skills/dreamers-simplify/SKILL.md',
-    'skills/dreamers-test/SKILL.md',
-]
-LEGACY = [
-    *RETIRED_SKILLS,
-    *(ROOT / 'scripts/retired-files.txt').read_text(encoding='utf-8').splitlines(),
-    'agents/bolt.toml', 'agents/forge.toml', 'agents/nova.toml', 'agents/sage.toml',
-    *[f'dreamers/agents/{name}.md' for name in ('echo', 'forge', 'hone', 'nova', 'probe', 'sage', 'sentinel')],
-    *[f'skills/{skill}/{file}' for skill in ('dreamers-full', 'dreamers-research') for file in ('SKILL.md', 'readme.md')],
-    'dreamers/refs/hone-architecture-rubric.md', 'dreamers/refs/plan-quality.md', 'dreamers/refs/plan-selection.md',
-    *[f'dreamers/templates/plan-guide-{name}.md' for name in ('selector', 'lite', 'standard', 'complex')],
-    'dreamers/templates/plan-writing-guide.md',
-    'dreamers/instructions/comment-rules.instructions.md', 'dreamers/instructions/git.instructions.md',
-]
 USER_FILES = ['config.toml', 'skills/personal/SKILL.md', 'agents/personal.toml',
               'skills/dreamers-lite/user.md', 'skills/dreamers-research/.user.md',
               'skills/dreamers-test/readme.md',
@@ -124,7 +108,7 @@ class DistributionTests(unittest.TestCase):
                 skill = checkout / '.github/skills/dreamers-review/SKILL.md'
                 skill.write_text(skill.read_text(encoding='utf-8') + '\nUse task(unknown).\n', encoding='utf-8')
                 home = sandbox / 'home'
-                for relative in LEGACY + USER_FILES + ['AGENTS.md', 'skills/dreamers-lite/SKILL.md']:
+                for relative in USER_FILES + ['AGENTS.md', 'skills/dreamers-lite/SKILL.md']:
                     path = home / relative
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(b'preserve before generation\n')
@@ -256,7 +240,7 @@ class DistributionTests(unittest.TestCase):
     def check_installer(self, shell):
         with tempfile.TemporaryDirectory(prefix='dreamers homes ') as tmp:
             home = Path(tmp) / 'custom codex'
-            for rel in LEGACY + USER_FILES:
+            for rel in USER_FILES:
                 path = home / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b'fixture\n')
@@ -279,37 +263,21 @@ class DistributionTests(unittest.TestCase):
                     expected = b'old skill\n' if rel == 'skills/dreamers-lite/SKILL.md' and not overwrite else text.encode()
                     self.assertEqual(expected, (home / rel).read_bytes(), rel)
                 self.assertEqual(personal + self.files['AGENTS.md'].encode(), (home / 'AGENTS.md').read_bytes())
-                for rel in LEGACY:
-                    self.assertFalse((home / rel).exists(), rel)
                 for rel in USER_FILES:
                     self.assertEqual(b'fixture\n', (home / rel).read_bytes(), rel)
 
-            directory_path, *retired_files = RETIRED_SKILLS
-            user_file = home / directory_path / 'user-owned.md'
-            user_file.parent.mkdir(parents=True)
-            user_file.write_bytes(b'preserve\n')
-            run(*command, force)
-            self.assertEqual(b'preserve\n', user_file.read_bytes())
-
             if shell == 'pwsh':
                 command = ['pwsh', '-NoProfile', '-File', str(ROOT / 'Remove-DreamersCodex.ps1'), '-CodexHome', str(home)]
-                for rel in retired_files:
-                    (home / rel).write_bytes(b'fixture\n')
                 run(*command, '-DryRun')
                 self.assertTrue(existing.exists())
-                for rel in retired_files:
-                    self.assertEqual(b'fixture\n', (home / rel).read_bytes(), rel)
                 self.assertEqual(personal + self.files['AGENTS.md'].encode(), (home / 'AGENTS.md').read_bytes())
                 run(*command)
                 self.assertEqual(personal, (home / 'AGENTS.md').read_bytes())
                 for rel in self.files:
                     if rel.startswith(('agents/', 'skills/', 'dreamers/')):
                         self.assertFalse((home / rel).exists(), rel)
-                for rel in retired_files:
-                    self.assertFalse((home / rel).exists(), rel)
                 for rel in USER_FILES:
                     self.assertEqual(b'fixture\n', (home / rel).read_bytes(), rel)
-                self.assertEqual(b'preserve\n', user_file.read_bytes())
 
     @unittest.skipUnless(os.name != 'nt' and shutil.which('bash'), 'Bash test requires a Unix shell')
     def test_bash_installer(self):

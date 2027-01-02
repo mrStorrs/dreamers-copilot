@@ -25,129 +25,30 @@ if (-not $SkipInstallSmoke) {
     $tmpHome = Join-Path ([System.IO.Path]::GetTempPath()) ("dreamers-copilot-test-" + [guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Path $tmpHome -Force | Out-Null
     try {
-        $userInstruction = Join-Path $tmpHome "instructions\user-owned.md"
-        $staleCommentRules = Join-Path $tmpHome "instructions\comment-rules.instructions.md"
-        $staleGitInstructions = Join-Path $tmpHome "instructions\git.instructions.md"
-        $obsoleteManaged = @(
-            (Join-Path $tmpHome "skills/dreamers-plan-verify/SKILL.md"),
-            (Join-Path $tmpHome "skills/dreamers-simplify/SKILL.md"),
-            (Join-Path $tmpHome "skills/dreamers-test/SKILL.md"),
-            $staleCommentRules,
-            $staleGitInstructions,
-            (Join-Path $tmpHome "agents/forge.agent.md"),
-            (Join-Path $tmpHome "agents/nova.agent.md"),
-            (Join-Path $tmpHome "agents/sage.agent.md"),
-            (Join-Path $tmpHome "dreamers/refs/hone-architecture-rubric.md"),
-            (Join-Path $tmpHome "dreamers/refs/plan-quality.md"),
-            (Join-Path $tmpHome "dreamers/refs/plan-selection.md"),
-            (Join-Path $tmpHome "dreamers/templates/plan-guide-selector.md"),
-            (Join-Path $tmpHome "dreamers/templates/plan-guide-lite.md"),
-            (Join-Path $tmpHome "dreamers/templates/plan-guide-standard.md"),
-            (Join-Path $tmpHome "dreamers/templates/plan-guide-complex.md")
-        ) + @(Get-Content (Join-Path $Root "scripts/retired-files.txt") | ForEach-Object { Join-Path $tmpHome $_ })
-        $userAgent = Join-Path $tmpHome "agents/user-owned.agent.md"
-        foreach ($path in (@($userInstruction, $userAgent) + $obsoleteManaged)) {
+        $userFiles = @("instructions/user-owned.md", "agents/user-owned.agent.md", "skills/dreamers-lite/user-owned.md") |
+            ForEach-Object { Join-Path $tmpHome $_ }
+        foreach ($path in $userFiles) {
             New-Item -ItemType Directory -Path (Split-Path $path -Parent) -Force | Out-Null
-            Set-Content -Path $path -Value "preserve or remove by ownership" -Encoding utf8NoBOM
-        }
-        $activeLite = Join-Path $tmpHome "skills/dreamers-lite"
-        $legacyFull = Join-Path $tmpHome "skills/dreamers-full"
-        $legacyResearch = Join-Path $tmpHome "skills/dreamers-research"
-        foreach ($directory in @($activeLite, $legacyFull, $legacyResearch)) {
-            New-Item -ItemType Directory -Path $directory -Force | Out-Null
-            Set-Content -Path (Join-Path $directory "SKILL.md") -Value "managed" -Encoding utf8NoBOM
-            Set-Content -Path (Join-Path $directory "readme.md") -Value "managed" -Encoding utf8NoBOM
-        }
-        $userSkillFiles = @($activeLite, $legacyResearch) | ForEach-Object { Join-Path $_ "user-owned.md" }
-        $userSkillFiles += Join-Path $tmpHome "skills/dreamers-test/readme.md"
-        foreach ($path in $userSkillFiles) {
             Set-Content -Path $path -Value "preserve" -Encoding utf8NoBOM
         }
+        $managedFiles = @(
+            "skills/dreamers/SKILL.md", "skills/dreamers-lite/SKILL.md", "skills/dreamers-lite/readme.md", "agents/vigil.agent.md",
+            "dreamers/refs/plan-format.md", "dreamers/templates/pr-description.md", "instructions/dreamers.instructions.md"
+        ) | ForEach-Object { Join-Path $tmpHome $_ }
 
         & (Join-Path $Root "Install-Dreamers.ps1") -CopilotHome $tmpHome -Force | Out-Null
-
-        foreach ($path in @(
-            (Join-Path $tmpHome "skills/dreamers/SKILL.md"),
-            (Join-Path $tmpHome "skills/dreamers-plan/SKILL.md"),
-            (Join-Path $tmpHome "dreamers/refs/plan-format.md"),
-            (Join-Path $activeLite "SKILL.md"),
-            (Join-Path $activeLite "readme.md"),
-            (Join-Path $tmpHome "instructions/dreamers.instructions.md")
-        )) {
-            if (-not (Test-Path $path)) { Add-Error "Install smoke missing managed file: $path" }
-        }
-        foreach ($path in $obsoleteManaged) {
-            if (Test-Path $path) { Add-Error "Install smoke retained obsolete managed file: $path" }
-        }
-        foreach ($path in @($userInstruction, $userAgent)) {
-            if ((Get-Content -Raw $path).Trim() -ne "preserve or remove by ownership") {
-                Add-Error "Install smoke changed user-owned file: $path"
-            }
-        }
-        foreach ($directory in @($legacyFull, $legacyResearch)) {
-            foreach ($managed in @("SKILL.md", "readme.md")) {
-                $path = Join-Path $directory $managed
-                if (Test-Path $path) { Add-Error "Install smoke retained legacy managed file: $path" }
-            }
-        }
-        foreach ($path in $userSkillFiles) {
-            if ((Get-Content -Raw $path).Trim() -ne "preserve") {
-                Add-Error "Install smoke changed user-owned skill file: $path"
-            }
-        }
-        if (Test-Path $legacyFull) {
-            Add-Error "Install smoke did not prune empty legacy directory: $legacyFull"
+        foreach ($path in $managedFiles) {
+            if (-not (Test-Path $path)) { Add-Error "Install did not create: $path" }
         }
 
-        foreach ($directory in @($legacyFull, $legacyResearch)) {
-            New-Item -ItemType Directory -Path $directory -Force | Out-Null
-            Set-Content -Path (Join-Path $directory "SKILL.md") -Value "managed" -Encoding utf8NoBOM
-            Set-Content -Path (Join-Path $directory "readme.md") -Value "managed" -Encoding utf8NoBOM
-        }
-        foreach ($path in $obsoleteManaged) {
-            Set-Content -Path $path -Value "managed" -Encoding utf8NoBOM
-        }
         & (Join-Path $Root "Remove-Dreamers.ps1") -CopilotHome $tmpHome | Out-Null
-
-        foreach ($path in @(
-            (Join-Path $tmpHome "skills/dreamers/SKILL.md"),
-            (Join-Path $tmpHome "skills/dreamers-plan/SKILL.md"),
-            (Join-Path $tmpHome "dreamers/refs/plan-format.md"),
-            (Join-Path $tmpHome "instructions/dreamers.instructions.md")
-        )) {
-            if (Test-Path $path) { Add-Error "Remove smoke retained managed file: $path" }
-        }
-        foreach ($path in $obsoleteManaged) {
-            if (Test-Path $path) { Add-Error "Remove smoke retained obsolete managed file: $path" }
-        }
-        foreach ($path in @($userInstruction, $userAgent)) {
-            if ((Get-Content -Raw $path).Trim() -ne "preserve or remove by ownership") {
-                Add-Error "Remove smoke changed user-owned file: $path"
-            }
-        }
-        foreach ($directory in @($legacyFull, $legacyResearch)) {
-            foreach ($managed in @("SKILL.md", "readme.md")) {
-                $path = Join-Path $directory $managed
-                if (Test-Path $path) { Add-Error "Remove smoke retained legacy managed file: $path" }
-            }
-        }
-        foreach ($path in $userSkillFiles) {
-            if ((Get-Content -Raw $path).Trim() -ne "preserve") {
-                Add-Error "Remove smoke changed user-owned skill file: $path"
-            }
-        }
-        if (Test-Path $legacyFull) {
-            Add-Error "Remove smoke did not prune empty legacy directory: $legacyFull"
+        foreach ($path in $managedFiles) {
+            if (Test-Path $path) { Add-Error "Remove left behind: $path" }
         }
 
-        $userDirectory = Join-Path $tmpHome "skills/dreamers-plan-verify/SKILL.md"
-        New-Item -ItemType Directory -Path $userDirectory | Out-Null
-        $userFile = Join-Path $userDirectory "user-owned.md"
-        Set-Content -LiteralPath $userFile -Value "preserve" -Encoding utf8NoBOM
-        foreach ($script in @("Install-Dreamers.ps1", "Remove-Dreamers.ps1")) {
-            & (Join-Path $Root $script) -CopilotHome $tmpHome | Out-Null
-            if ((Get-Content -Raw -LiteralPath $userFile).Trim() -ne "preserve") {
-                Add-Error "$script changed user content in the retired skill directory: $userFile"
+        foreach ($path in $userFiles) {
+            if (-not (Test-Path $path) -or (Get-Content -Raw $path).Trim() -ne "preserve") {
+                Add-Error "User file changed: $path"
             }
         }
     }

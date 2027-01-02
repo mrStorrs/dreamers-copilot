@@ -41,10 +41,6 @@ class SourceTests(unittest.TestCase):
             self.assertLessEqual(named, commands, path)
         self.assertEqual(resources, used)
 
-    def test_retired_files_are_gone(self):
-        for name in (ROOT / "scripts/retired-files.txt").read_text(encoding="utf-8").splitlines():
-            self.assertFalse((SOURCE / name).exists(), name)
-
 
 if __name__ == "__main__":
     unittest.main()

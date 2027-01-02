@@ -51,7 +51,7 @@ Codex needs Python 3.11 or newer. Its installer adds a marked block to the globa
 
 ## Maintain
 
-Edit `.github/`, which is the source for every package. Codex differences live in `adapters/codex/`. List deleted files in `scripts/retired-files.txt` so installers remove them.
+Edit `.github/`, which is the source for every package. Codex differences live in `adapters/codex/`. Installers only add and remove files in the current version, so delete leftovers from older versions by hand.
 
 ```bash
 bash scripts/Test-DreamersCopilot.sh
