@@ -63,6 +63,7 @@ obsolete_managed_files=(
   dreamers/templates/plan-guide-standard.md
   dreamers/templates/plan-guide-complex.md
 )
+while IFS= read -r rel; do obsolete_managed_files+=("$rel"); done < "$source_root/scripts/retired-files.txt"
 legacy_skill_names=(dreamers-full dreamers-research)
 
 copy_dreamers_files() {

@@ -1,34 +1,6 @@
-# Logging Standards
+Use the project's logger, format, and levels. Never log secrets, tokens, personal data, or full request or response bodies.
 
----
-
-## Log levels
-
-### ERROR
-Unhandled or unexpected failures only. Always include the full error object and stack trace. Never swallow an error silently at this level.
-
-### WARN
-Recoverable issues, unexpected-but-handled states, and deprecations. The system continues operating, but something worth investigating occurred.
-
-### INFO
-Lifecycle and business signal. Use for:
-- App startup — key resolved config values (never secrets), framework version, environment
-- App shutdown / service teardown
-- Incoming requests — method, path, response status, duration
-- Outbound API/HTTP calls — target service, endpoint, response status, duration
-- Auth events — login, logout, token refresh, auth failures (never log credentials or tokens)
-- Key business events that a product owner would care about
-
-### DEBUG
-High-traceability internal flow. Be liberal — the goal is that enabling DEBUG gives a complete picture of what the code did and why, without needing a debugger attached. Log at DEBUG for:
-- Function entry/exit on non-trivial functions — sanitized args in, return value out
-- Every branch taken in conditional logic that affects a business outcome
-- Repository / data-layer calls — what was queried, row/record count returned
-- Cache hits and misses
-- Background job / worker lifecycle — started, iteration count, items processed, finished
-- Retry attempts — attempt number, delay, reason
-- State transitions in state machines or multi-step flows
-- Middleware pipeline — each middleware entered and exited
-- Config values resolved at startup (non-secret)
-
-High-frequency loop internals are **allowed** at DEBUG if they add traceability value. Mark them with a `// high-freq` comment so Sentinel can assess the noise risk.
+- **ERROR:** unexpected failures, with the error and stack trace.
+- **WARN:** recoverable problems and deprecations.
+- **INFO:** startup and shutdown, requests and outbound calls with status and duration, auth events, key business events.
+- **DEBUG:** enough to trace a run without a debugger: decisions, data-access counts, cache hits, retries, state changes, job progress. Mark logs in hot loops `// high-freq`.

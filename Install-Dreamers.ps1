@@ -45,7 +45,7 @@ $ObsoleteManagedFiles = @(
     "dreamers/templates/plan-guide-complex.md",
     "instructions/comment-rules.instructions.md",
     "instructions/git.instructions.md"
-)
+) + @(Get-Content (Join-Path $RepoRoot "scripts/retired-files.txt"))
 
 if (-not (Test-Path $Source)) {
     Write-Error "Cannot find .github/ directory at '$Source'. Run this script from the repo root or the repo directory."

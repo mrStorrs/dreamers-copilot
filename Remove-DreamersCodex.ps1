@@ -36,7 +36,7 @@ $obsoleteManagedFiles = @(
     "dreamers/templates/plan-guide-lite.md"
     "dreamers/templates/plan-guide-standard.md"
     "dreamers/templates/plan-guide-complex.md"
-)
+) + @(Get-Content (Join-Path $SourceRoot "scripts/retired-files.txt"))
 
 function Remove-DreamersFiles {
     param(
