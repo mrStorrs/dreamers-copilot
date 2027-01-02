@@ -1,24 +1,8 @@
-# PR Description Template
-
-Use this structure for `gh pr create --body`.
-
----
-
 ## Summary
-plan/task summary here
+- What changed and why
 
-- [bullet: what was delivered]
-- [bullet: why / what problem it solves]
+## Validation
+- Command and result
 
-## Test counts
-
-- Desktop Vitest: N pass
-- Mobile Jest: N pass
-
-*(Omit platforms not touched by this PR.)*
-
-## Fixes applied
-
-- [SEVERITY] file:line — what was fixed (from reviewer artifacts / commit messages)
-
-*(Omit if no fixes applied.)*
+## Review fixes
+- file:line and what was fixed (omit if none)

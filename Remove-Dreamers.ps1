@@ -26,23 +26,6 @@ param(
 $ErrorActionPreference = "Stop"
 $RepoRoot = if ($PSScriptRoot) { $PSScriptRoot } else { Get-Location }
 $Source = Join-Path $RepoRoot ".github"
-$ObsoleteManagedFiles = @(
-    "skills/dreamers-plan-verify/SKILL.md",
-    "skills/dreamers-simplify/SKILL.md",
-    "skills/dreamers-test/SKILL.md",
-    "agents/forge.agent.md",
-    "agents/nova.agent.md",
-    "agents/sage.agent.md",
-    "dreamers/refs/hone-architecture-rubric.md",
-    "dreamers/refs/plan-quality.md",
-    "dreamers/refs/plan-selection.md",
-    "dreamers/templates/plan-guide-selector.md",
-    "dreamers/templates/plan-guide-lite.md",
-    "dreamers/templates/plan-guide-standard.md",
-    "dreamers/templates/plan-guide-complex.md",
-    "instructions/comment-rules.instructions.md",
-    "instructions/git.instructions.md"
-)
 
 if (-not (Test-Path $Source)) {
     Write-Error "Cannot find .github/ directory at '$Source'. Run this script from the repo root or the repo directory."
@@ -82,49 +65,6 @@ function Remove-ManagedFiles {
     return $count
 }
 
-function Remove-LegacySkillFiles {
-    param([string]$SkillsRoot)
-    $count = 0
-    foreach ($skillName in @("dreamers-full", "dreamers-research")) {
-        $directory = Join-Path $SkillsRoot $skillName
-        foreach ($fileName in @("SKILL.md", "readme.md")) {
-            $path = Join-Path $directory $fileName
-            if (-not (Test-Path $path)) { continue }
-            if ($DryRun) {
-                Write-Host "  WOULD REMOVE legacy managed file: $path" -ForegroundColor Yellow
-            } else {
-                Remove-Item -LiteralPath $path -Force
-                Write-Host "  REMOVED legacy managed file: $path" -ForegroundColor Red
-            }
-            $count++
-        }
-        if (-not $DryRun -and (Test-Path $directory)) {
-            $remaining = Get-ChildItem $directory -Force
-            if ($remaining.Count -eq 0) {
-                Remove-Item -LiteralPath $directory -Force
-                Write-Host "  REMOVED empty legacy dir: $directory" -ForegroundColor DarkGray
-            }
-        }
-    }
-    return $count
-}
-
-function Remove-ObsoleteManagedFiles {
-    $count = 0
-    foreach ($relativePath in $ObsoleteManagedFiles) {
-        $target = Join-Path $CopilotHome ($relativePath -replace '/', [System.IO.Path]::DirectorySeparatorChar)
-        if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { continue }
-        if ($DryRun) {
-            Write-Host "  WOULD REMOVE obsolete managed file: $target" -ForegroundColor Yellow
-        } else {
-            Remove-Item -LiteralPath $target -Force
-            Write-Host "  REMOVED obsolete managed file: $relativePath" -ForegroundColor Red
-        }
-        $count++
-    }
-    return $count
-}
-
 $verb = if ($DryRun) { "Dreamers Remover (DRY RUN)" } else { "Dreamers Remover" }
 Write-Host "`n$verb" -ForegroundColor Cyan
 Write-Host "Source:  $Source"
@@ -147,7 +87,6 @@ if (Test-Path $skillSource) {
         $targetDir = Join-Path $CopilotHome "skills" $dir.Name
         $total += Remove-ManagedFiles -SourceDir $dir.FullName -TargetDir $targetDir -Label "skills/$($dir.Name)"
     }
-    $total += Remove-LegacySkillFiles -SkillsRoot (Join-Path $CopilotHome "skills")
 }
 
 # Dreamers refs
@@ -169,7 +108,6 @@ if (-not $DryRun -and (Test-Path (Join-Path $CopilotHome "dreamers"))) {
 
 # Instructions
 Write-Host "[instructions]" -ForegroundColor Cyan
-$total += Remove-ObsoleteManagedFiles
 $total += Remove-ManagedFiles -SourceDir (Join-Path $Source "instructions") -TargetDir (Join-Path $CopilotHome "instructions") -Label "instructions"
 
 $action = if ($DryRun) { "Would remove" } else { "Removed" }

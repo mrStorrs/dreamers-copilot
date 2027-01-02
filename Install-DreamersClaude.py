@@ -10,31 +10,13 @@ import sys
 SOURCE = Path(__file__).resolve().parent / ".github"
 
 
-def translate(text, home):
-    for old, new in (
-        ("~/.copilot/copilot-instructions.md", str(home / "CLAUDE.md")),
-        (".github/copilot-instructions.md", "CLAUDE.md"),
-        ("~/.copilot/dreamers/", f"{home}/dreamers/"),
-        (".github/dreamers/", f"{home}/dreamers/"),
-        ('task(agent_type: "echo", mode: "sync")', 'Agent(subagent_type: "echo")'),
-        ("task()", "Agent"),
-        ("agent_type:", "subagent_type:"),
-        ('mode: "sync"', "run_in_background: false"),
-        ("mode: sync", "run_in_background: false"),
-        ("request_information", "AskUserQuestion"),
-        ("manage_todo_list", "TaskCreate and TaskUpdate"),
-    ):
-        text = text.replace(old, new)
-    return text
-
-
 def package(home):
     for folder in ("skills", "agents", "dreamers/refs", "dreamers/templates", "instructions"):
         source = SOURCE / folder
         paths = source.glob("dreamers*/SKILL.md") if folder == "skills" else source.glob("*.md")
         for path in sorted(paths):
             target = path.relative_to(SOURCE)
-            body = translate(path.read_text(encoding="utf-8-sig"), home)
+            body = path.read_text(encoding="utf-8-sig").replace("~/.copilot/dreamers/", f"{home}/dreamers/")
             if folder == "agents":
                 target = target.with_name(path.name.removesuffix(".agent.md") + ".md")
             elif folder == "instructions":

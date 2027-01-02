@@ -1,32 +1,19 @@
-# /dreamers-explain — flow
+# /dreamers-explain
 
-General-purpose, read-only explanation skill. Source of truth is `SKILL.md`.
+Explains a topic, code, document, system, or decision. See [SKILL.md](SKILL.md) for the exact steps.
 
 ```mermaid
 flowchart TD
-    Start(["/dreamers-explain $ARGUMENTS"]) --> Resolve["Resolve subject, goal,<br/>audience, and depth"]
-    Resolve --> Missing{"Subject missing or<br/>materially ambiguous?"}
-    Missing -->|Yes| Ask["Ask one concise question"]
-    Ask --> Resolve
-    Missing -->|No| Route{"Evidence route"}
-    Route -->|Local subject| Local["Inspect named material<br/>and surrounding context"]
-    Route -->|Supplied source| Supplied["Ground in supplied text or URL"]
-    Route -->|Current, uncertain,<br/>high-stakes, or sourced| External["Retrieve authoritative sources<br/>and cross-check when needed"]
-    Route -->|Stable foundation| Knowledge["Explain without unnecessary search"]
-    Local --> Build
-    Supplied --> Build
-    External --> Build
-    Knowledge --> Build
-    Build["Direct answer → orientation → mental model<br/>→ mechanics → example → edges → takeaway"] --> Learn{"Interactive learning<br/>requested?"}
-    Learn -->|Yes| Check["Prediction, application,<br/>or graduated hints"]
-    Learn -->|No| Final["Verify accuracy, support,<br/>clarity, and useful depth"]
-    Check --> Final
-    Final --> Deliver(["Deliver in conversation"])
+    I["Question"] --> G{"What is it about?"}
+    G -->|Code or a document| L["Read it"]
+    G -->|Changing or disputed facts| S["Check authoritative sources"]
+    G -->|Stable knowledge| A["Direct answer first"]
+    L --> A
+    S --> A
+    A --> D["Add only what helps: model, mechanics, example, edge cases"]
+    D --> H{"Difficult topic?"}
+    H -->|Yes| V(["Add an HTML page with visual examples"])
+    H -->|No| E(["Answer in chat with citations"])
 ```
 
-## Key invariants
-
-- Read-only unless the user explicitly requests an artifact.
-- Local claims cite repository evidence. Current, uncertain, disputed, or high-stakes claims use authoritative external sources.
-- Explanations lead with the core answer, then add intuition, mechanics, examples, and boundaries as needed.
-- Quizzes and Socratic pacing are opt-in, not forced on ordinary explanation requests.
+Written for a smart non-specialist unless you say otherwise.

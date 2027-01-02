@@ -4,7 +4,7 @@
       "type": "agent",
       "slug": "echo",
       "name": "echo",
-      "description": "Documentarian of the Dreamers — writes and maintains project docs (README, CHANGELOG), Echo-owned sections of `.github/copilot-instructions.md`, and project-specific docs based on recent changes. Spawned by `/dreamers-docs` (standalone) and by `/dreamers` Phase 3 close-out + Phase 2 between cycles (INCREMENTAL).",
+      "description": "Updates project docs to match the changes in the current branch and worktree.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -17,7 +17,7 @@
       "type": "agent",
       "slug": "hone",
       "name": "hone",
-      "description": "Architectural protector of the Dreamers — read-only / report-only reviewer of simplicity, over-engineering, bad architecture, redundancy, and simpler alternatives. Delivers findings in a review artifact and final reply. Aggressively surfaces findings even when the fix requires a full refactor; refactor cost is not a moderating factor. Part of the complex per-plan `/dreamers` review gate. The orchestrator gates major-refactor findings through user approval.",
+      "description": "Read-only reviewer of simplicity, redundancy, and architecture.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -30,7 +30,7 @@
       "type": "agent",
       "slug": "probe",
       "name": "probe",
-      "description": "Tester of the Dreamers — read-only / report-only reviewer of test coverage (AC matrix, layer audit, edge + negative cases, regression risk). Delivers findings in a review artifact and final reply. Part of the standard and complex per-plan `/dreamers` review gate.",
+      "description": "Read-only reviewer of test coverage and regression risk.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -43,7 +43,7 @@
       "type": "agent",
       "slug": "sentinel",
       "name": "sentinel",
-      "description": "Reviewer of the Dreamers — read-only / report-only reviewer of correctness, security, and maintainability. Delivers findings in a review artifact and final reply. Part of the standard and complex per-plan `/dreamers` review gate and explicit `/dreamers-review` selected lanes. Orchestrator applies fixes.",
+      "description": "Read-only reviewer of correctness, security, and maintainability.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -56,7 +56,7 @@
       "type": "agent",
       "slug": "vigil",
       "name": "vigil",
-      "description": "Single-pass reviewer of the Dreamers. Reviews correctness, security, maintainability, test coverage, and simplicity. Used for lite `/dreamers` plans, skill-internal reviews outside `/dreamers` and `/dreamers-review`, and normal `/dreamers` follow-up review reruns. Review-only for code/tests/docs; delivers a concise review handoff; never applies fixes.",
+      "description": "Read-only, single-pass reviewer of correctness, security, maintainability, tests, and simplicity.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -69,7 +69,7 @@
       "type": "skill",
       "slug": "dreamers-add-logging",
       "name": "dreamers-add-logging",
-      "description": "Phased pass to add or improve project logging per `logging-standards.md`. Audit → propose → user approval → implement inline → optional Vigil review.",
+      "description": "Audit and improve project logging.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -82,7 +82,7 @@
       "type": "skill",
       "slug": "dreamers-clean-work",
       "name": "dreamers-clean-work",
-      "description": "Between-milestone maintenance pass: prune stale files, audit improvements.md, scan for project-state drift. All inline — no subagents.",
+      "description": "Tidy Dreamers notes and instructions between milestones.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -95,7 +95,7 @@
       "type": "skill",
       "slug": "dreamers-cleanup-comments",
       "name": "dreamers-cleanup-comments",
-      "description": "Project-wide comment cleanup pass per `comment-rules.md`. Audit → propose → user approval → apply inline → optional Vigil review.",
+      "description": "Remove or fix comments that break the Dreamers comment rules.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -106,22 +106,9 @@
     },
     {
       "type": "skill",
-      "slug": "dreamers-cleanup-comments-branch",
-      "name": "dreamers-cleanup-comments-branch",
-      "description": "Branch-scoped comment cleanup. Same audit-propose-apply-review flow as /dreamers-cleanup-comments, scoped to the current feature-branch diff. For use as a pre-PR comment sweep.",
-      "author": "CJ Storrs",
-      "tags": [
-        "code",
-        "dreamers",
-        "skill"
-      ],
-      "path": ".github/skills/dreamers-cleanup-comments-branch/SKILL.md"
-    },
-    {
-      "type": "skill",
       "slug": "dreamers-docs",
       "name": "dreamers-docs",
-      "description": "Standalone docs-update entry point. Spawns Echo to update Echo-owned sections of `.github/copilot-instructions.md` plus other project docs (README, CHANGELOG, project-specific docs). Echo inspects changes in the branch and worktree. Echo stages edits; user commits after review. Does not push or open a PR.",
+      "description": "Update project docs to match the current branch and worktree. Stages edits without committing.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -134,7 +121,7 @@
       "type": "skill",
       "slug": "dreamers-explain",
       "name": "dreamers-explain",
-      "description": "Thoroughly explain any topic, code, document, system, or decision using layered explanations, concrete examples, local evidence, and authoritative sources when needed. Read-only by default.",
+      "description": "Explain a topic, code, document, system, or decision. Read-only.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -147,7 +134,7 @@
       "type": "skill",
       "slug": "dreamers-lite",
       "name": "dreamers-lite",
-      "description": "Deliver a task without planning: implementation, tests, Vigil and Hone review, docs, and PR approval.",
+      "description": "Deliver a task without a planning phase: implement, test, review, docs, PR.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -160,7 +147,7 @@
       "type": "skill",
       "slug": "dreamers-find-refactors",
       "name": "dreamers-find-refactors",
-      "description": "Refactor discovery pipeline. Selects refactor lenses, sections the repo, runs section-scoped Hone audits, synthesizes findings, writes Dreamers plan files using the selected lite / standard / complex guide, and stops. Read-only for project code; no implementation, branch, commit, push, or PR.",
+      "description": "Audit a codebase for refactoring opportunities and save them as plans. Never implements.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -173,7 +160,7 @@
       "type": "skill",
       "slug": "dreamers",
       "name": "dreamers",
-      "description": "Deliver a task, approved plan(s), or manifest through planning, implementation, review, user testing, docs, and PR. Empty/help input opens /dreamers-help. Triggers: /dreamers, plan and implement, new feature, ship a feature.",
+      "description": "Deliver a task, plan, or manifest end to end: plan, implement, review, user test, docs, PR. Use to build or ship a feature.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -186,7 +173,7 @@
       "type": "skill",
       "slug": "dreamers-help",
       "name": "dreamers-help",
-      "description": "Read-only guide to Dreamers concepts, delivery examples, specialized skills, reviewer lanes, gates, and migration choices.",
+      "description": "Explain Dreamers and help choose a command. Read-only.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -199,7 +186,7 @@
       "type": "skill",
       "slug": "dreamers-implement",
       "name": "dreamers-implement",
-      "description": "Implement a task or approved plan with tests; return requirement coverage at green validation.",
+      "description": "Implement a task or approved plan with passing tests. Does not review, commit, or open a PR.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -212,7 +199,7 @@
       "type": "skill",
       "slug": "dreamers-instructions",
       "name": "dreamers-instructions",
-      "description": "Review project AI instructions and maintain an architecture index or test command guide with approved edits.",
+      "description": "Review project AI instructions and apply approved edits. Use to audit, prune, or add guidance, or to maintain an architecture index or test command guide.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -225,7 +212,7 @@
       "type": "skill",
       "slug": "dreamers-issue",
       "name": "dreamers-issue",
-      "description": "Investigate code and propose a short issue with acceptance criteria for approval.",
+      "description": "Investigate the code and create a short GitHub issue with acceptance criteria once approved.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -238,7 +225,7 @@
       "type": "skill",
       "slug": "dreamers-new-project",
       "name": "dreamers-new-project",
-      "description": "Bootstrap a brand new project from scratch: discovery questions, optional existing-solutions research, project brief, shell plans. All work inline.",
+      "description": "Start a new project: discovery, stack, brief with milestones, and repo.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -251,7 +238,7 @@
       "type": "skill",
       "slug": "dreamers-plan",
       "name": "dreamers-plan",
-      "description": "Investigate code and propose concise plans with clear acceptance criteria for approval. Save approved plans; never implement. Triggers: /dreamers-plan, plan a feature, write a plan.",
+      "description": "Investigate the code, propose a plan with acceptance criteria, and save it once approved. Never implements.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -264,7 +251,7 @@
       "type": "skill",
       "slug": "dreamers-pr",
       "name": "dreamers-pr",
-      "description": "PR creation skill — pushes the current branch, drafts the PR body from the pr-description template, opens the PR via gh, optionally posts an issue resolution comment.",
+      "description": "Push the current branch and open its PR.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -277,7 +264,7 @@
       "type": "skill",
       "slug": "dreamers-pr-resolve",
       "name": "dreamers-pr-resolve",
-      "description": "Resolve unresolved PR review comments inline. Apply accepted fixes, run a Vigil review, record deferred Vigil findings in project-root `defered.md`, reply to each comment with fixed / blocked / no-action, and resolve fixed threads via `gh api`.",
+      "description": "Fix unresolved PR review comments, reply to each one, and resolve the fixed threads.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -290,7 +277,7 @@
       "type": "skill",
       "slug": "dreamers-retro",
       "name": "dreamers-retro",
-      "description": "Review problems from a task and propose evidence-backed instruction changes.",
+      "description": "Review what went wrong in a task and propose instruction changes that would prevent it.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -303,7 +290,7 @@
       "type": "skill",
       "slug": "dreamers-review",
       "name": "dreamers-review",
-      "description": "Review skill — selects Vigil for lite plans, Sentinel + Probe for standard plans, or Sentinel + Probe + Hone for complex plans unless explicitly directed otherwise. For plan-bound reviews, reads the linked or sibling verbatim Grill transcript when present and supplies it as intent context. Without a plan, infers intent from code and asks if unclear. Read-only.",
+      "description": "Review changes with the reviewers that fit their complexity. Read-only. Use to review or audit code, tests, or simplicity.",
       "author": "CJ Storrs",
       "tags": [
         "code",
@@ -318,7 +305,7 @@
       "type": "collection",
       "slug": "dreamers-system",
       "name": "Dreamers System",
-      "description": "Zero-setup, full coding system for GitHub Copilot CLI. Install this collection, then run `/dreamers help` or `/dreamers-help` for information, or `/dreamers <task>` inside a repository to plan, implement, review, document, and ship.",
+      "description": "Plan, implement, review, document, and ship from one command. Start with `/dreamers help`.",
       "author": "CJ Storrs",
       "readmePath": ".github/README.md",
       "tags": [
@@ -360,10 +347,6 @@
         {
           "type": "skill",
           "slug": "dreamers-cleanup-comments"
-        },
-        {
-          "type": "skill",
-          "slug": "dreamers-cleanup-comments-branch"
         },
         {
           "type": "skill",
@@ -445,7 +428,7 @@
       "type": "folder",
       "slug": "dreamers-refs",
       "name": "Dreamers Refs",
-      "description": "Shared reference files used across Dreamers agents and skills (planning protocol, planning Grill phase, testing mandate, comment rules, architecture rubric, git workflow, close-out procedure, orchestrator discipline, etc.).",
+      "description": "Shared proposal, plan, and instruction-writing formats.",
       "sourcePath": ".github/dreamers/refs",
       "destSubpath": "dreamers/refs"
     },
@@ -453,7 +436,7 @@
       "type": "folder",
       "slug": "dreamers-templates",
       "name": "Dreamers Templates",
-      "description": "Shared templates used by Dreamers skills (plan guide selector, lite/standard/complex plan guides, feature manifest, GitHub issue, PR description, project brief, user testing gate, logging standards, etc.).",
+      "description": "PR and project brief templates.",
       "sourcePath": ".github/dreamers/templates",
       "destSubpath": "dreamers/templates"
     },
@@ -461,7 +444,7 @@
       "type": "folder",
       "slug": "instructions",
       "name": "Instructions",
-      "description": "Shared instruction files (e.g. comment rules) consumed by Dreamers agents and skills.",
+      "description": "Rules loaded in every session.",
       "sourcePath": ".github/instructions",
       "destSubpath": "instructions"
     }

@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -19,21 +20,6 @@ spec = importlib.util.spec_from_file_location('build_codex', ROOT / 'scripts/bui
 builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
 
-RETIRED_SKILLS = [
-    'skills/dreamers-plan-verify/SKILL.md',
-    'skills/dreamers-simplify/SKILL.md',
-    'skills/dreamers-test/SKILL.md',
-]
-LEGACY = [
-    *RETIRED_SKILLS,
-    'agents/bolt.toml', 'agents/forge.toml', 'agents/nova.toml', 'agents/sage.toml',
-    *[f'dreamers/agents/{name}.md' for name in ('echo', 'forge', 'hone', 'nova', 'probe', 'sage', 'sentinel')],
-    *[f'skills/{skill}/{file}' for skill in ('dreamers-full', 'dreamers-research') for file in ('SKILL.md', 'readme.md')],
-    'dreamers/refs/hone-architecture-rubric.md', 'dreamers/refs/plan-quality.md', 'dreamers/refs/plan-selection.md',
-    *[f'dreamers/templates/plan-guide-{name}.md' for name in ('selector', 'lite', 'standard', 'complex')],
-    'dreamers/templates/plan-writing-guide.md',
-    'dreamers/instructions/comment-rules.instructions.md', 'dreamers/instructions/git.instructions.md',
-]
 USER_FILES = ['config.toml', 'skills/personal/SKILL.md', 'agents/personal.toml',
               'skills/dreamers-lite/user.md', 'skills/dreamers-research/.user.md',
               'skills/dreamers-test/readme.md',
@@ -64,7 +50,7 @@ class DistributionTests(unittest.TestCase):
         for row in catalog['folderTargets']:
             self.assertTrue((ROOT / row['sourcePath']).is_dir())
 
-    def test_complete_deterministic_package_and_existing_contracts(self):
+    def test_complete_deterministic_package(self):
         self.assertEqual(self.files, builder.package())
         source_skills = {p.parent.name for p in (ROOT / '.github/skills').glob('*/SKILL.md')}
         self.assertEqual(source_skills, {p.split('/')[1] for p in self.files if p.endswith('/SKILL.md')})
@@ -73,7 +59,6 @@ class DistributionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             package = Path(tmp) / 'package with spaces'
             run(sys.executable, str(ROOT / 'scripts/build-codex.py'), '--output', str(package))
-            run(sys.executable, str(ROOT / 'tests/validate_codex_package.py'), str(package))
             self.assertEqual(self.files, {p.relative_to(package).as_posix(): p.read_text(encoding='utf-8')
                                          for p in package.rglob('*') if p.is_file()})
             marker = package / 'user.txt'
@@ -86,180 +71,22 @@ class DistributionTests(unittest.TestCase):
         for path, text in self.files.items():
             if path.endswith('/SKILL.md'):
                 self.assertIn('../../dreamers/refs/codex-runtime.md', text)
-                self.assertIn('../../dreamers/instructions/dreamers.instructions.md', text)
                 self.assertNotIn('argument-hint:', text)
+                self.assertNotIn('`/dreamers', text)
+                for resource in re.findall(r'`\.\./\.\./(dreamers/[^`]+\.md)`', text):
+                    self.assertIn(resource, self.files, path)
             if path.endswith('.toml'):
                 agent = tomllib.loads(text)
                 self.assertEqual(Path(path).stem, agent['name'])
-                self.assertIn('AGENTS.md', agent['developer_instructions'])
-                self.assertNotIn('model', agent)
-        self.assertIn('concurrently through `spawn_agent`', self.files['skills/dreamers-review/SKILL.md'])
-        self.assertIn('reference it from `AGENTS.md`', self.files['dreamers/refs/project-bootstrap.md'])
-        self.assertIn('Implement and review loop', self.files['skills/dreamers/SKILL.md'])
-        self.assertNotIn('Do NOT call update_plan.', self.files['dreamers/refs/dreamers-kernel.md'])
+                self.assertEqual({'name', 'description', 'developer_instructions'}, set(agent))
 
-    def test_review_handoff_and_runtime_tool_inheritance_ship_in_both_packages(self):
-        source = ROOT / '.github'
-        ref = 'dreamers/refs/reviewer-findings-format.md'
-        callers = (
-            'dreamers-review', 'dreamers-find-refactors',
-            'dreamers-pr-resolve', 'dreamers-add-logging', 'dreamers-cleanup-comments',
-            'dreamers-cleanup-comments-branch',
-        )
-        for runtime, read in (
-            ('Copilot', lambda path: (source / path).read_text(encoding='utf-8')),
-            ('Codex', self.files.__getitem__),
-        ):
-            with self.subTest(runtime=runtime):
-                contract = read(ref).rstrip()
-                for behavior in (
-                    'unused absolute path', 'End of handoff', 'even if the write fails',
-                    'same complete report in the final reply',
-                    'Use the complete file if available, otherwise use the complete reply.',
-                    'Process one copy per invocation.',
-                    'If neither copy is complete, report the missing handoff',
-                    'Preserve blocked status, findings, and open questions',
-
-                ):
-                    self.assertIn(behavior, contract)
-
-                mvp = read('dreamers/refs/mvp-review.md').rstrip()
-                for behavior in (
-                    'Ask what would fail if it were removed',
-                    'Future usefulness and tests added by the change do not establish necessity.',
-                    'including approval, must include a brief **MVP assessment**',
-                    'Report removable additions as findings, not optional observations.',
-                    'required security, data integrity, performance constraints, and existing contracts',
-                ):
-                    self.assertIn(behavior, mvp)
-                review = read('skills/dreamers-review/SKILL.md')
-                self.assertIn('not authorization for additional scope', review)
-                self.assertIn('pass that distinction to reviewers', review)
-                self.assertIn('missing that assessment is an incomplete handoff', review)
-                consumers = [read(f'skills/{caller}/SKILL.md') for caller in callers]
-                for role in ('echo', 'sentinel', 'probe', 'hone', 'vigil'):
-                    if runtime == 'Copilot':
-                        fields, prompt = builder.frontmatter(read(f'agents/{role}.agent.md'))
-                    else:
-                        fields = tomllib.loads(read(f'agents/{role}.toml'))
-                        prompt = fields['developer_instructions']
-                    self.assertNotIn('tools', fields)
-                    self.assertNotIn('sandbox_mode', fields)
-                    if role in ('hone', 'vigil'):
-                        self.assertIn(f'<mvp-review>\n{mvp}\n</mvp-review>', prompt)
-                    else:
-                        self.assertNotIn(mvp, prompt)
-                        self.assertNotIn('Ask what would fail if it were removed', prompt)
-                        self.assertNotIn('<mvp-review>', prompt)
-                    if role == 'echo':
-                        self.assertNotIn(contract, prompt)
-                        self.assertNotRegex(prompt, r'(?i)do not call')
-                    else:
-                        consumers.append(prompt)
-                    if role == 'sentinel':
-                        self.assertIn('deliver a blocked report with reason `review intent unavailable`', prompt)
-                        self.assertIn('missing or empty, deliver a blocked report with the reason', prompt)
-                self.assertNotIn(mvp, contract)
-                self.assertNotIn('Ask what would fail if it were removed', contract)
-                refactors = read('skills/dreamers-find-refactors/SKILL.md')
-                self.assertIn('cite the section and findings in the summary for reply-only reports', refactors)
-                embedded = f'<reviewer-findings-format>\n{contract}\n</reviewer-findings-format>'
-                reference = f'`~/.copilot/{ref}`' if runtime == 'Copilot' else f'`{ref}`'
-                for consumer in consumers:
-                    self.assertTrue(embedded in consumer or reference in consumer)
-                    self.assertNotRegex(consumer, r'(?i)do not call.*(?:manage_todo_list|update_plan)')
-
-    def test_instruction_audit_and_shared_guide_ship_in_both_packages(self):
-        guide_path = 'dreamers/refs/instruction-writing-guide.md'
-        skill_path = 'skills/dreamers-instructions/SKILL.md'
-        copilot = ROOT / '.github'
-        packages = (
-            ('Copilot', (copilot / guide_path).read_text(encoding='utf-8'),
-             (copilot / skill_path).read_text(encoding='utf-8'),
-             (copilot / 'agents/echo.agent.md').read_text(encoding='utf-8')),
-            ('Codex', self.files[guide_path], self.files[skill_path],
-             tomllib.loads(self.files['agents/echo.toml'])['developer_instructions']),
-        )
-        for runtime, guide, skill, echo in packages:
-            with self.subTest(runtime=runtime):
-                block = f'<instruction-writing-guide>\n{guide.rstrip()}\n</instruction-writing-guide>'
-                self.assertIn(block, skill)
-                self.assertIn(block, echo)
-                self.assertIn('## Architecture index', skill)
-                self.assertIn('`.github/instructions/architecture.instructions.md`', skill)
-                self.assertIn('`applyTo: "**"`', skill)
-                self.assertIn('`## Architecture` section in root `AGENTS.md`', skill)
-                for path in ('AGENTS.md', 'AGENTS.override.md', 'CODEX.md',
-                             '.github/copilot-instructions.md', '.github/instructions/'):
-                    self.assertIn(path, skill)
-
-    def test_test_command_guide_ships_in_both_packages(self):
-        path = 'skills/dreamers-instructions/SKILL.md'
-        source = (ROOT / '.github' / path).read_text(encoding='utf-8')
-        heading = '## Test command guide\n'
-        for runtime, skill in (('Copilot', source), ('Codex', self.files[path])):
-            with self.subTest(runtime=runtime):
-                self.assertIn('test command guide', skill.split('---', 2)[1])
-                self.assertIn(heading, skill)
-                guide = skill.split(heading, 1)[1].split('## Apply', 1)[0]
-                self.assertIn('`.github/instructions/testing.instructions.md`', guide)
-                self.assertIn('`## Testing` section in root `AGENTS.md`', guide)
-
-    def test_retro_ships_and_only_full_delivery_invokes_it(self):
-        guide_path = 'dreamers/refs/instruction-writing-guide.md'
-        copilot = ROOT / '.github'
-        packages = (
-            ('Copilot', lambda path: (copilot / path).read_text(encoding='utf-8')),
-            ('Codex', self.files.__getitem__),
-        )
-        for runtime, read in packages:
-            with self.subTest(runtime=runtime):
-                guide = read(guide_path).rstrip()
-                retro = read('skills/dreamers-retro/SKILL.md')
-                self.assertIn(f'<instruction-writing-guide>\n{guide}\n</instruction-writing-guide>', retro)
-                self.assertIn('`.dreamers/retros/`', retro)
-                self.assertIn('explicit user approval before editing instructions', retro)
-
-                full = read('skills/dreamers/SKILL.md')
-                closeout = full.split('## Phase 3 — Milestone close-out', 1)[1].split('<dreamers-kernel>', 1)[0]
-                self.assertRegex(closeout, r'AI or workflow problem[^\n]*invoke `/?dreamers-retro`')
-                lite = read('skills/dreamers-lite/SKILL.md')
-                self.assertNotIn('dreamers-retro', lite)
-                self.assertNotIn('instruction scaffolding', lite)
-
-    def test_echo_handoff_uses_the_same_single_prompt_in_both_packages(self):
-        skill = 'skills/dreamers-docs/SKILL.md'
-        copilot = (ROOT / '.github' / skill).read_text(encoding='utf-8')
-        codex = self.files[skill]
-        prompt = 'Update the documentation for all changes in this worktree and branch since it diverged from main.'
-        self.assertIn('task(agent_type: "echo", mode: "sync")', copilot)
-        self.assertIn('`fork_turns: "none"`', codex)
-        for runtime, handoff in (('Copilot', copilot), ('Codex', codex)):
-            with self.subTest(runtime=runtime):
-                self.assertEqual([f'> {prompt}'], [
-                    line.strip() for line in handoff.splitlines() if line.lstrip().startswith('>')
-                ])
-                self.assertNotIn('--staged', handoff)
-                self.assertNotIn('--branch', handoff)
-        echo = tomllib.loads(self.files['agents/echo.toml'])['developer_instructions']
-        for evidence in ('origin/HEAD', 'merge base', '`git diff --cached`', '`git diff`',
-                         '`git ls-files --others --exclude-standard`'):
-            self.assertIn(evidence, echo)
-        self.assertIn('Document only net changes from the merge base to the current worktree', echo)
-        self.assertIn('Never document implementation history', echo)
-        self.assertIn('verify that the staged snapshot’s docs match its behavior', echo)
-        self.assertIn('report the discrepancy and leave affected docs for the caller to resolve', echo)
-
-    def test_unknown_runtime_and_adapter_drift_fail_before_install(self):
+    def test_unknown_runtime_fails_before_install(self):
         with tempfile.TemporaryDirectory() as tmp:
             checkout = Path(tmp) / 'checkout'
             shutil.copytree(ROOT / '.github', checkout / '.github')
             shutil.copytree(ROOT / 'adapters', checkout / 'adapters')
             skill = checkout / '.github/skills/dreamers-review/SKILL.md'
             original = skill.read_text(encoding='utf-8')
-            skill.write_text(original.replace("runtime's batched-spawn mechanism", 'changed runtime'), encoding='utf-8')
-            with self.assertRaisesRegex(ValueError, 'adapter drift'):
-                builder.package(checkout)
             skill.write_text(original + '\nUse task(unknown).\n', encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'Unconverted'):
                 builder.package(checkout)
@@ -281,7 +108,7 @@ class DistributionTests(unittest.TestCase):
                 skill = checkout / '.github/skills/dreamers-review/SKILL.md'
                 skill.write_text(skill.read_text(encoding='utf-8') + '\nUse task(unknown).\n', encoding='utf-8')
                 home = sandbox / 'home'
-                for relative in LEGACY + USER_FILES + ['AGENTS.md', 'skills/dreamers-lite/SKILL.md']:
+                for relative in USER_FILES + ['AGENTS.md', 'skills/dreamers-lite/SKILL.md']:
                     path = home / relative
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(b'preserve before generation\n')
@@ -413,7 +240,7 @@ class DistributionTests(unittest.TestCase):
     def check_installer(self, shell):
         with tempfile.TemporaryDirectory(prefix='dreamers homes ') as tmp:
             home = Path(tmp) / 'custom codex'
-            for rel in LEGACY + USER_FILES:
+            for rel in USER_FILES:
                 path = home / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b'fixture\n')
@@ -436,37 +263,21 @@ class DistributionTests(unittest.TestCase):
                     expected = b'old skill\n' if rel == 'skills/dreamers-lite/SKILL.md' and not overwrite else text.encode()
                     self.assertEqual(expected, (home / rel).read_bytes(), rel)
                 self.assertEqual(personal + self.files['AGENTS.md'].encode(), (home / 'AGENTS.md').read_bytes())
-                for rel in LEGACY:
-                    self.assertFalse((home / rel).exists(), rel)
                 for rel in USER_FILES:
                     self.assertEqual(b'fixture\n', (home / rel).read_bytes(), rel)
 
-            directory_path, *retired_files = RETIRED_SKILLS
-            user_file = home / directory_path / 'user-owned.md'
-            user_file.parent.mkdir(parents=True)
-            user_file.write_bytes(b'preserve\n')
-            run(*command, force)
-            self.assertEqual(b'preserve\n', user_file.read_bytes())
-
             if shell == 'pwsh':
                 command = ['pwsh', '-NoProfile', '-File', str(ROOT / 'Remove-DreamersCodex.ps1'), '-CodexHome', str(home)]
-                for rel in retired_files:
-                    (home / rel).write_bytes(b'fixture\n')
                 run(*command, '-DryRun')
                 self.assertTrue(existing.exists())
-                for rel in retired_files:
-                    self.assertEqual(b'fixture\n', (home / rel).read_bytes(), rel)
                 self.assertEqual(personal + self.files['AGENTS.md'].encode(), (home / 'AGENTS.md').read_bytes())
                 run(*command)
                 self.assertEqual(personal, (home / 'AGENTS.md').read_bytes())
                 for rel in self.files:
                     if rel.startswith(('agents/', 'skills/', 'dreamers/')):
                         self.assertFalse((home / rel).exists(), rel)
-                for rel in retired_files:
-                    self.assertFalse((home / rel).exists(), rel)
                 for rel in USER_FILES:
                     self.assertEqual(b'fixture\n', (home / rel).read_bytes(), rel)
-                self.assertEqual(b'preserve\n', user_file.read_bytes())
 
     @unittest.skipUnless(os.name != 'nt' and shutil.which('bash'), 'Bash test requires a Unix shell')
     def test_bash_installer(self):

@@ -23,24 +23,6 @@ try {
     & (Join-Path $SourceRoot "scripts/Update-CodexInstructions.ps1") -Action check -CodexHome $CodexHome
 
 
-$legacyAgentNames = @("echo", "forge", "hone", "nova", "probe", "sage", "sentinel")
-$legacyAgentTomlNames = @("bolt", "forge", "nova", "sage")
-$obsoleteManagedFiles = @(
-    "skills/dreamers-plan-verify/SKILL.md",
-    "skills/dreamers-simplify/SKILL.md",
-    "skills/dreamers-test/SKILL.md",
-    "dreamers/instructions/comment-rules.instructions.md"
-    "dreamers/instructions/git.instructions.md"
-    "dreamers/templates/plan-writing-guide.md"
-    "dreamers/refs/hone-architecture-rubric.md"
-    "dreamers/refs/plan-quality.md"
-    "dreamers/refs/plan-selection.md"
-    "dreamers/templates/plan-guide-selector.md"
-    "dreamers/templates/plan-guide-lite.md"
-    "dreamers/templates/plan-guide-standard.md"
-    "dreamers/templates/plan-guide-complex.md"
-)
-
 function Copy-DreamersFiles {
     param(
         [string]$From,
@@ -72,88 +54,11 @@ function Copy-DreamersFiles {
     return $count
 }
 
-function Remove-LegacyAgentFiles {
-    param(
-        [string]$TargetDir
-    )
-    if (-not (Test-Path $TargetDir)) { return 0 }
-
-    $count = 0
-    foreach ($name in $legacyAgentNames) {
-        $target = Join-Path $TargetDir "$name.md"
-        if (-not (Test-Path $target)) { continue }
-        Remove-Item -LiteralPath $target -Force
-        Write-Host "  REMOVED legacy: dreamers/agents/$name.md" -ForegroundColor DarkGray
-        $count++
-    }
-
-    $remaining = Get-ChildItem $TargetDir -Force
-    if ($remaining.Count -eq 0) {
-        Remove-Item -LiteralPath $TargetDir -Force
-        Write-Host "  REMOVED empty legacy dir: dreamers/agents" -ForegroundColor DarkGray
-    }
-    return $count
-}
-
-function Remove-LegacyAgentTomls {
-    param(
-        [string]$TargetDir
-    )
-    if (-not (Test-Path $TargetDir)) { return 0 }
-
-    $count = 0
-    foreach ($name in $legacyAgentTomlNames) {
-        $target = Join-Path $TargetDir "$name.toml"
-        if (-not (Test-Path $target)) { continue }
-        Remove-Item -LiteralPath $target -Force
-        Write-Host "  REMOVED legacy: agents/$name.toml" -ForegroundColor DarkGray
-        $count++
-    }
-    return $count
-}
-
-function Remove-ObsoleteManagedFiles {
-    $count = 0
-    foreach ($rel in $obsoleteManagedFiles) {
-        $target = Join-Path $CodexHome ($rel -replace '/', [System.IO.Path]::DirectorySeparatorChar)
-        if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { continue }
-        Remove-Item -LiteralPath $target -Force
-        Write-Host "  REMOVED obsolete managed file: $rel" -ForegroundColor DarkGray
-        $count++
-    }
-    return $count
-}
-
-function Remove-LegacySkillFiles {
-    param([string]$SkillsRoot)
-
-    $count = 0
-    foreach ($skillName in @("dreamers-full", "dreamers-research")) {
-        $directory = Join-Path $SkillsRoot $skillName
-        foreach ($fileName in @("SKILL.md", "readme.md")) {
-            $path = Join-Path $directory $fileName
-            if (-not (Test-Path $path)) { continue }
-            Remove-Item -LiteralPath $path -Force
-            Write-Host "  REMOVED legacy managed file: skills/$skillName/$fileName" -ForegroundColor DarkGray
-            $count++
-        }
-        if (Test-Path $directory) {
-            $remaining = Get-ChildItem $directory -Force
-            if ($remaining.Count -eq 0) {
-                Remove-Item -LiteralPath $directory -Force
-                Write-Host "  REMOVED empty legacy dir: skills/$skillName" -ForegroundColor DarkGray
-            }
-        }
-    }
-    return $count
-}
-
 Write-Host "`nDreamers Codex Installer" -ForegroundColor Cyan
 Write-Host "Source:  $RepoRoot"
 Write-Host "Target:  $CodexHome`n"
 
 $total = 0
-$legacyRemoved = 0
 
 Write-Host "[agents]" -ForegroundColor Cyan
 $total += Copy-DreamersFiles -From (Join-Path $RepoRoot "agents") -To (Join-Path $CodexHome "agents") -Label "agents"
@@ -174,13 +79,7 @@ foreach ($name in @("refs", "templates", "instructions")) {
 Write-Host "[global instructions]" -ForegroundColor Cyan
 & (Join-Path $SourceRoot "scripts/Update-CodexInstructions.ps1") -Action install -CodexHome $CodexHome -PackageRoot $RepoRoot -Force:$Force
 
-Write-Host "[legacy]" -ForegroundColor Cyan
-$legacyRemoved += Remove-LegacySkillFiles -SkillsRoot (Join-Path $CodexHome "skills")
-$legacyRemoved += Remove-LegacyAgentTomls -TargetDir (Join-Path $CodexHome "agents")
-$legacyRemoved += Remove-LegacyAgentFiles -TargetDir (Join-Path (Join-Path $CodexHome "dreamers") "agents")
-$legacyRemoved += Remove-ObsoleteManagedFiles
-
-Write-Host "`nInstalled $total Dreamers Codex file(s); removed $legacyRemoved legacy/obsolete file(s).`n" -ForegroundColor Cyan
+Write-Host "`nInstalled $total Dreamers Codex file(s).`n" -ForegroundColor Cyan
 
 } finally {
     if (Test-Path -LiteralPath $RepoRoot) {

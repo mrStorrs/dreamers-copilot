@@ -1,21 +1,18 @@
-# /dreamers-implement — flow
+# /dreamers-implement
 
-One task or approved plan, implemented inline. Source of truth is `SKILL.md`.
+Writes the code and its tests for one task or plan. See [SKILL.md](SKILL.md) for the exact steps.
 
 ```mermaid
 flowchart TD
-    P[Task or approved plan] --> I[Implement code and tests; stage changes]
-    I --> T[Check benchmark timeouts and ask before backfilling]
-    T --> V[Run project type-check and tests]
-    V --> R{Validation passes?}
-    R -->|yes| B[Update test benchmarks]
-    R -->|no| A{Fewer than 3 fix attempts?}
-    A -->|yes| F[Fix inline]
+    I["Task or plan"] --> C["Write the least code that meets it"]
+    C --> T["Test each requirement at the cheapest layer"]
+    T --> V["Run type-check and tests"]
+    V --> P{"Passing?"}
+    P -->|"No, under 3 attempts"| F["Fix"]
     F --> V
-    A -->|no| H[Halt and surface failure]
-    B --> E[Return requirement or AC coverage and validation results]
+    P -->|"No, 3 attempts used"| S(["Stop and report"])
+    P -->|Yes| B["Record timings and stage changes"]
+    B --> E(["Return each requirement with its test"])
 ```
 
-- Tasks use their stated requirements as acceptance criteria, without a plan file. Plans use their annotated AC layers; tests-first ordering is not required.
-- Standalone todos are optional. Calls from a delivery skill use its existing todo.
-- The skill exits at green validation. `/dreamers` invokes `/dreamers-review` next.
+It leaves committing, reviewing, and pushing to the caller.

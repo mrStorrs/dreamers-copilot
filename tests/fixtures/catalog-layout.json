@@ -42,11 +42,6 @@
     },
     {
       "type": "skill",
-      "slug": "dreamers-cleanup-comments-branch",
-      "path": ".github/skills/dreamers-cleanup-comments-branch/SKILL.md"
-    },
-    {
-      "type": "skill",
       "slug": "dreamers-docs",
       "path": ".github/skills/dreamers-docs/SKILL.md"
     },
@@ -158,10 +153,6 @@
         {
           "type": "skill",
           "slug": "dreamers-cleanup-comments"
-        },
-        {
-          "type": "skill",
-          "slug": "dreamers-cleanup-comments-branch"
         },
         {
           "type": "skill",
