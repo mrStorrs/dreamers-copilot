@@ -71,6 +71,7 @@ if (-not $SkipInstallSmoke) {
             (Join-Path $tmpHome "skills/dreamers-plan/SKILL.md"),
             (Join-Path $tmpHome "dreamers/refs/plan-format.md"),
             (Join-Path $activeLite "SKILL.md"),
+            (Join-Path $activeLite "readme.md"),
             (Join-Path $tmpHome "instructions/dreamers.instructions.md")
         )) {
             if (-not (Test-Path $path)) { Add-Error "Install smoke missing managed file: $path" }
