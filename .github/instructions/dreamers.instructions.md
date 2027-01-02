@@ -30,7 +30,7 @@ Never restate code or signatures, add dividers, mention plans, tickets, or agent
 - User instructions override any step.
 - Work inline. Spawn only the agents the skill names.
 - Skills called by another skill return to it. Don't restart the caller.
-- Branch from the updated default branch. Stage explicit paths and commit with trailer `Co-authored-by: The Dreamers System`. Never commit `.dreamers/`.
-- Push only through `/dreamers-pr`. Commit without asking. Once a PR is open, get approval before each push.
+- When creating a branch, start from the updated default branch. Stage explicit paths and commit with trailer `Co-authored-by: The Dreamers System`. Never commit `.dreamers/`.
+- Commit without asking. Get approval before pushing, unless the user already asked for it.
 - Get approval before installing dependencies.
 - Questions don't reset the review count.
