@@ -436,7 +436,7 @@
       "type": "folder",
       "slug": "dreamers-templates",
       "name": "Dreamers Templates",
-      "description": "PR, project brief, and logging templates.",
+      "description": "PR and project brief templates.",
       "sourcePath": ".github/dreamers/templates",
       "destSubpath": "dreamers/templates"
     },
